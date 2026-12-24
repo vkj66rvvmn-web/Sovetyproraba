@@ -1,1 +1,228 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Советы прораба — Калькулятор строительства дома</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f0f3ef;
+  color: #24352b;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+header {
+  background: #244536;
+  color: white;
+  padding: 32px 20px;
+  text-align: center;
+}
+header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+header p { margin: 5px 0; }
+main {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px #0000000c;
+}
+h2 {
+  line-height: 1.3;
+  margin-top: 0;
+}
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 18px;
+}
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #c8d3ca;
+  border-radius: 8px;
+  font-size: 18px;
+  margin-top: 6px;
+}
+input:focus {
+  outline: 2px solid #59856a;
+}
+.result {
+  margin-top: 24px;
+  padding: 22px;
+  background: #244536;
+  color: white;
+  border-radius: 12px;
+}
+.total {
+  font-size: clamp(26px, 6vw, 40px);
+  font-weight: bold;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #dddddd;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 20px;
+  background: #39734f;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 17px;
+  cursor: pointer;
+}
+.note {
+  font-size: 13px;
+  color: #647269;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #526457;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>СОВЕТЫ ПРОРАБА</h1>
+  <p>Строим с умом!</p>
+</header>
+
+<main>
+<div class="card">
+  <h2>Калькулятор стоимости строительства дома</h2>
+
+  <p>Рассчитайте предварительный бюджет строительства вашего будущего дома.</p>
+
+  <label for="area">Площадь дома, м²</label>
+  <input id="area" type="number" min="1" value="100">
+
+  <label for="price">Стоимость строительства 1 м², ₽</label>
+  <input id="price" type="number" min="0" value="50000">
+
+  <label for="growth">Возможное изменение стоимости, %</label>
+  <input id="growth" type="number" min="-100" value="0">
+
+  <label for="reserve">Резерв на непредвиденные расходы, %</label>
+  <input id="reserve" type="number" min="0" value="10">
+
+  <button onclick="calculate()">Рассчитать стоимость</button>
+
+  <div class="line">
+    <span>Базовая стоимость</span>
+    <strong id="base">0 ₽</strong>
+  </div>
+
+  <div class="line">
+    <span>Изменение стоимости</span>
+    <strong id="increase">0 ₽</strong>
+  </div>
+
+  <div class="line">
+    <span>Финансовый резерв</span>
+    <strong id="extra">0 ₽</strong>
+  </div>
+
+  <div class="result">
+    <div>Общий бюджет строительства</div>
+    <div class="total" id="total">0 ₽</div>
+    <div id="perMeter"></div>
+  </div>
+
+  <p class="note">
+    Расчёт носит предварительный характер.
+    Начальная цена квадратного метра условная.
+    Фактическая стоимость зависит от региона,
+    проекта, материалов и комплектации дома.
+    Земельный участок и другие дополнительные
+    расходы учитываются отдельно, если они
+    не включены в заданную цену.
+  </p>
+
+  <button onclick="resetCalculator()">
+    Сбросить параметры
+  </button>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <h2>Совет прораба</h2>
+  <p>
+    Необязательно иметь деньги на весь дом.
+    Но обязательно нужно иметь план
+    строительства всего дома.
+  </p>
+  <p>
+    Начните с проекта, подробной сметы
+    и грамотного распределения бюджета
+    по этапам строительства.
+  </p>
+</div>
+</main>
+
+<footer>
+  © 2027 Советы прораба — Строим с умом!
+</footer>
+
+<script>
+function money(value) {
+  return Math.round(value).toLocaleString('ru-RU') + ' ₽';
+}
+
+function calculate() {
+  const area = Math.max(1,
+    Number(document.getElementById('area').value) || 1);
+  const price = Math.max(0,
+    Number(document.getElementById('price').value) || 0);
+  const growth = Math.max(-100,
+    Number(document.getElementById('growth').value) || 0);
+  const reserve = Math.max(0,
+    Number(document.getElementById('reserve').value) || 0);
+
+  const base = area * price;
+  const increase = base * growth / 100;
+  const adjusted = base + increase;
+  const extra = adjusted * reserve / 100;
+  const total = adjusted + extra;
+
+  document.getElementById('base').textContent = money(base);
+  document.getElementById('increase').textContent = money(increase);
+  document.getElementById('extra').textContent = money(extra);
+  document.getElementById('total').textContent = money(total);
+  document.getElementById('perMeter').textContent =
+    money(total / area) + ' за м² с учётом резерва';
+}
+
+function resetCalculator() {
+  document.getElementById('area').value = 100;
+  document.getElementById('price').value = 50000;
+  document.getElementById('growth').value = 0;
+  document.getElementById('reserve').value = 10;
+  calculate();
+}
+
+document.querySelectorAll('input').forEach(input => {
+  input.addEventListener('input', calculate);
+});
+
+calculate();
+</script>
+
+</body>
+</html>
